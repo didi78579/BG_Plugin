@@ -55,3 +55,5 @@ third-person-motion:
     public-host: ''
     # ModelEngine R4.1.1 팩에 26.3 용 셰이더 오버레이가 없어서 최신 오버레이를 26.3 에도 적용
     patch-overlays: true
+    # true 면 이 팩을 못 받은 플레이어는 접속이 끊김. false 면 모션 없이 그냥 플레이
+    required: false

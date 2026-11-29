@@ -40,6 +40,7 @@ final class ModelEnginePack {
     private final int port;
     private final String publicHost;
     private final boolean patchOverlays;
+    private final boolean required;
     private HttpServer server;
 
     private volatile byte[] data;
@@ -53,6 +54,7 @@ final class ModelEnginePack {
         this.port = c.getInt("third-person-motion.pack.port", 25580);
         this.publicHost = c.getString("third-person-motion.pack.public-host", "");
         this.patchOverlays = c.getBoolean("third-person-motion.pack.patch-overlays", true);
+        this.required = c.getBoolean("third-person-motion.pack.required", false);
     }
 
     void start() {
@@ -74,6 +76,8 @@ final class ModelEnginePack {
                 }
             });
             server.start();
+            // ModelEngine 은 서버가 다 켜진 뒤 팩을 만들기 때문에 조금 기다렸다가 미리 읽어 둔다
+            plugin.getServer().getScheduler().runTaskLaterAsynchronously(plugin, this::refresh, 100L);
             plugin.getLogger().info("ModelEngine 리소스팩을 포트 " + port + " 에서 내려줍니다.");
         } catch (IOException e) {
             plugin.getLogger().warning("리소스팩 HTTP 서버를 열 수 없습니다(포트 " + port + "): " + e.getMessage());
@@ -171,7 +175,7 @@ final class ModelEnginePack {
             URI uri = URI.create("http://" + host + ":" + port + "/modelengine-" + sha1.substring(0, 10) + ".zip");
             ResourcePackInfo info = ResourcePackInfo.resourcePackInfo(PACK_ID, uri, sha1);
             p.sendResourcePacks(ResourcePackRequest.resourcePackRequest()
-                    .packs(info).replace(false).required(true).build());
+                    .packs(info).replace(false).required(required).build());
         }, 40L);
     }
 }

@@ -55,6 +55,8 @@ third-person-motion:
     public-host: ''
     # ModelEngine R4.1.1 의 스킨 팔다리 셰이더는 26.2 까지만 동작. 26.3 이상에서 전투복 모델을 쓸 때만 true
     strip-shaders: false
+    # ModelEngine 스킨 팔다리 모델의 "builtin/entity" 부모(26.x 에서 없어짐)를 빼서 팔다리가 제대로 늘어나게 함
+    fix-limb-models: true
     # 가장 최신 셰이더 오버레이를 이후 버전에도 적용 (strip-shaders: false 일 때만 의미 있음)
     patch-overlays: false
     # true 면 이 팩을 못 받은 플레이어는 접속이 끊김. false 면 모션 없이 그냥 플레이

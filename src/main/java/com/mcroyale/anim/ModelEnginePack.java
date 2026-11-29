@@ -42,6 +42,7 @@ final class ModelEnginePack {
     private final String publicHost;
     private final boolean patchOverlays;
     private final boolean stripShaders;
+    private final boolean fixLimbModels;
     private final boolean required;
     private HttpServer server;
 
@@ -57,6 +58,7 @@ final class ModelEnginePack {
         this.publicHost = c.getString("third-person-motion.pack.public-host", "");
         this.patchOverlays = c.getBoolean("third-person-motion.pack.patch-overlays", false);
         this.stripShaders = c.getBoolean("third-person-motion.pack.strip-shaders", false);
+        this.fixLimbModels = c.getBoolean("third-person-motion.pack.fix-limb-models", true);
         this.required = c.getBoolean("third-person-motion.pack.required", false);
     }
 
@@ -110,6 +112,7 @@ final class ModelEnginePack {
                     if (stripShaders && isShaderStuff(e.getName())) continue;
                     byte[] content = zip.getInputStream(e).readAllBytes();
                     if (patchOverlays && e.getName().equals("pack.mcmeta")) content = patchMeta(content);
+                    if (fixLimbModels && e.getName().contains("models/custom/entities/player/")) content = fixLimbModel(content);
                     out.putNextEntry(new ZipEntry(e.getName()));
                     out.write(content);
                     out.closeEntry();
@@ -131,6 +134,22 @@ final class ModelEnginePack {
                 || name.contains("models/custom/entities/player/")
                 || name.endsWith("items/player_head.json")
                 || name.endsWith("models/item/player_head.json");
+    }
+
+    /**
+     * ModelEngine 스킨 팔다리 모델은 "parent": "builtin/entity" 를 쓰는데, 26.x 에는 이 모델이 없어서
+     * 모델 전체가 무시되고 팔다리가 늘어나지 않은 머리 모양으로만 그려진다. parent 를 빼고 display 만 남긴다.
+     */
+    static byte[] fixLimbModel(byte[] content) {
+        try {
+            JsonObject root = JsonParser.parseString(new String(content, StandardCharsets.UTF_8)).getAsJsonObject();
+            JsonElement parent = root.get("parent");
+            if (parent == null || !parent.getAsString().endsWith("builtin/entity")) return content;
+            root.remove("parent");
+            return root.toString().getBytes(StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            return content;
+        }
     }
 
     /** 가장 최신 오버레이의 최대 포맷을 크게 늘려서 이후 버전에도 적용되게 한다 */

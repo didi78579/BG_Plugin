@@ -1,0 +1,33 @@
+# 공통 설정
+# 크리에이티브 모드에서는 예비 탄약을 소모하지 않음
+creative-infinite-ammo: true
+# 탄창이 비었을 때 자동 장전
+auto-reload: true
+# 우클릭을 이 시간(ms) 안에 다시 받으면 "계속 누르고 있음"으로 판단
+trigger-hold-ms: 260
+
+spread:
+  # 정조준(ADS) 시 탄퍼짐 배율
+  ads: 0.35
+  # 움직이는 중
+  moving: 1.6
+  # 공중에 떠 있을 때
+  airborne: 2.5
+  # 웅크리기
+  sneaking: 0.75
+
+recoil:
+  ads: 0.85
+  sneaking: 0.8
+
+# 조준경 배율 -> 구속 효과 레벨(시야 확대). 0 = 기본 정조준
+zoom-slowness:
+  '0': 0
+  '1': 1
+  '2': 2
+  '4': 4
+  '6': 5
+  '8': 6
+
+# 총알 궤적 파티클 (소음기 장착 시 생략)
+tracer: true

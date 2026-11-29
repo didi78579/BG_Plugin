@@ -1,0 +1,128 @@
+# 파츠 목록
+# slot: SIGHT / MUZZLE / GRIP / MAGAZINE / STOCK
+# compatible: 장착 가능한 총의 분류(category 또는 tags)
+# 배율 값: 1.0 = 변화 없음. spread(탄퍼짐), recoil-v(수직 반동), recoil-h(수평 반동), reload(장전 시간)
+# mag: 탄창 용량 배율 / zoom: 조준경 배율 / suppress: 소음기 여부
+
+# ───── 조준경 ─────
+red_dot:
+  name: 레드 도트
+  slot: SIGHT
+  material: CLOCK
+  compatible: [pistol, smg, shotgun, rifle, lmg]
+  zoom: 1
+  spread: 0.9
+holo:
+  name: 홀로그래픽 조준경
+  slot: SIGHT
+  material: CLOCK
+  compatible: [pistol, smg, shotgun, rifle, lmg]
+  zoom: 1
+  spread: 0.85
+scope_2x:
+  name: 2배율 조준경
+  slot: SIGHT
+  material: SPYGLASS
+  compatible: [smg, rifle, lmg]
+  zoom: 2
+scope_4x:
+  name: 4배율 조준경
+  slot: SIGHT
+  material: SPYGLASS
+  compatible: [smg, rifle, lmg]
+  zoom: 4
+scope_6x:
+  name: 6배율 조준경
+  slot: SIGHT
+  material: SPYGLASS
+  compatible: [rifle]
+  zoom: 6
+scope_8x:
+  name: 8배율 조준경
+  slot: SIGHT
+  material: SPYGLASS
+  compatible: [dmr, sniper]
+  zoom: 8
+
+# ───── 총구 ─────
+suppressor:
+  name: 소음기
+  slot: MUZZLE
+  material: BREEZE_ROD
+  compatible: [pistol, smg, rifle, lmg]
+  suppress: true
+  recoil-v: 0.95
+compensator:
+  name: 보정기
+  slot: MUZZLE
+  material: BREEZE_ROD
+  compatible: [pistol, smg, rifle, lmg]
+  recoil-v: 0.75
+  recoil-h: 0.7
+flash_hider:
+  name: 소염기
+  slot: MUZZLE
+  material: BREEZE_ROD
+  compatible: [pistol, smg, rifle, lmg]
+  recoil-v: 0.9
+  recoil-h: 0.8
+  tracer: false
+choke:
+  name: 초크
+  slot: MUZZLE
+  material: BREEZE_ROD
+  compatible: [shotgun]
+  spread: 0.65
+
+# ───── 손잡이 ─────
+vertical_grip:
+  name: 수직 손잡이
+  slot: GRIP
+  material: STICK
+  compatible: [smg, ar]
+  recoil-v: 0.8
+angled_grip:
+  name: 앵글 손잡이
+  slot: GRIP
+  material: STICK
+  compatible: [smg, ar]
+  recoil-h: 0.65
+  spread: 0.9
+
+# ───── 탄창 ─────
+extended_mag:
+  name: 대용량 탄창
+  slot: MAGAZINE
+  material: IRON_INGOT
+  compatible: [pistol, smg, shotgun, rifle]
+  mag: 1.5
+quickdraw_mag:
+  name: 퀵드로우 탄창
+  slot: MAGAZINE
+  material: IRON_INGOT
+  compatible: [pistol, smg, shotgun, rifle]
+  reload: 0.7
+extended_quickdraw_mag:
+  name: 대용량 퀵드로우 탄창
+  slot: MAGAZINE
+  material: IRON_INGOT
+  compatible: [pistol, smg, shotgun, rifle]
+  mag: 1.5
+  reload: 0.7
+
+# ───── 개머리판 ─────
+tactical_stock:
+  name: 전술 개머리판
+  slot: STOCK
+  material: LEATHER
+  compatible: [smg, ar, lmg, shotgun]
+  recoil-v: 0.9
+  recoil-h: 0.85
+  moving-spread: 0.75
+cheek_pad:
+  name: 칙패드
+  slot: STOCK
+  material: LEATHER
+  compatible: [dmr, sniper]
+  recoil-v: 0.75
+  spread: 0.85

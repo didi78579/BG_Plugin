@@ -1,0 +1,14 @@
+name: McRoyale
+version: '${version}'
+main: com.mcroyale.McRoyalePlugin
+api-version: '1.21'
+description: 마인크래프트 배틀로얄 플러그인 (총기 시스템)
+commands:
+  gun:
+    description: 총기, 탄약, 파츠를 지급하거나 설정을 다시 불러옵니다.
+    usage: /gun <give|ammo|part|kit|list|reload>
+    permission: mcroyale.admin
+permissions:
+  mcroyale.admin:
+    description: 총기 관리 명령어
+    default: op

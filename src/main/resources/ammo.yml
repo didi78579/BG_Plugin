@@ -1,0 +1,22 @@
+# 탄약 종류
+9mm:
+  name: 9mm 탄
+  material: IRON_NUGGET
+45acp:
+  name: .45 ACP 탄
+  material: COPPER_NUGGET
+50ae:
+  name: .50 AE 탄
+  material: GOLD_NUGGET
+12gauge:
+  name: 12게이지 산탄
+  material: BRICK
+556:
+  name: 5.56mm 탄
+  material: AMETHYST_SHARD
+762:
+  name: 7.62mm 탄
+  material: QUARTZ
+300mag:
+  name: .300 매그넘 탄
+  material: PRISMARINE_SHARD

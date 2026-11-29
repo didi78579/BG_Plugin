@@ -439,10 +439,41 @@ def uv16(rect, size):
     return [round(x * k, 4), round(y * k, 4), round((x + w) * k, 4), round((y + h) * k, 4)]
 
 
-def java_model(gun, layout, size):
+# 1인칭 자세(포즈) 변형. 리소스팩이 키 입력을 보고 바로 바꿔 끼우므로 서버 지연이 없다.
+#   hip      : 기본 (허리 사격)
+#   hip_fire : 좌클릭(사격) 중 → 총이 살짝 들리고 슬라이드가 뒤로
+#   ads      : 우클릭(조준) 중 → 화면 가운데로 끌어와 가늠자 정렬
+#   ads_fire : 조준 + 사격
+SLIDE_BACK = 1.4
+
+
+def pose_display(base, pose):
+    d = json.loads(json.dumps(base))
+    fp = d["firstperson_righthand"]
+    if pose in ("ads", "ads_fire"):
+        fp["rotation"] = [0, -10, 0]
+        fp["translation"] = [1.3, 4.6, 1.5]
+        fp["scale"] = [0.9, 0.9, 0.9]
+    if pose in ("hip_fire", "ads_fire"):
+        fp["rotation"] = [fp["rotation"][0] + 7, fp["rotation"][1], fp["rotation"][2]]
+        t = fp["translation"]
+        fp["translation"] = [round(t[0], 2), round(t[1] + 0.3, 2), round(t[2] + 1.2, 2)]
+    lp = d["firstperson_lefthand"]
+    lp["rotation"] = [fp["rotation"][0], -fp["rotation"][1], fp["rotation"][2]]
+    lp["translation"] = [-fp["translation"][0], fp["translation"][1], fp["translation"][2]]
+    lp["scale"] = fp["scale"]
+    return d
+
+
+def java_model(gun, layout, size, pose="hip"):
     elements = []
+    firing = pose.endswith("_fire")
     for bi, b in enumerate(gun.boxes):
-        el = {"name": b.name, "from": list(b.frm), "to": list(b.to), "faces": {}}
+        frm, to = list(b.frm), list(b.to)
+        if firing and b.bone == "slide":
+            frm[2] += SLIDE_BACK
+            to[2] += SLIDE_BACK
+        el = {"name": b.name, "from": frm, "to": to, "faces": {}}
         if b.rot:
             axis, ang, origin = b.rot
             el["rotation"] = {"angle": ang, "axis": axis, "origin": list(origin)}
@@ -452,21 +483,43 @@ def java_model(gun, layout, size):
     return {
         "textures": {"0": f"mcroyale:item/{gun.id}", "particle": f"mcroyale:item/{gun.id}"},
         "elements": elements,
-        "display": gun.display,
+        "display": pose_display(gun.display, pose),
     }
 
 
+POSES = ["hip", "hip_fire", "ads", "ads_fire"]
+
+
+def model_name(gun, pose):
+    return f"mcroyale:item/{gun.id}" if pose == "hip" else f"mcroyale:item/{gun.id}_{pose}"
+
+
 def item_definition(gun):
-    # 인벤토리/바닥/액자에서는 2D 아이콘, 손에 들면 3D 모델
+    """
+    인벤토리/바닥/액자: 2D 아이콘
+    1인칭: 우클릭(key.use) / 좌클릭(key.attack) 을 누르고 있는지에 따라 조준, 사격 자세로 바꿈
+    3인칭: 기본 자세 (키 입력은 보는 사람의 키라서 3인칭에는 쓰지 않음)
+    """
+    def m(pose):
+        return {"type": "minecraft:model", "model": model_name(gun, pose)}
+
+    def key(bind, on_true, on_false):
+        return {"type": "minecraft:condition", "property": "minecraft:keybind_down", "keybind": bind,
+                "on_true": on_true, "on_false": on_false}
+
+    first_person = key("key.use",
+                       key("key.attack", m("ads_fire"), m("ads")),
+                       key("key.attack", m("hip_fire"), m("hip")))
     return {
         "model": {
             "type": "minecraft:select",
             "property": "minecraft:display_context",
             "cases": [
                 {"when": ["gui", "ground", "fixed"],
-                 "model": {"type": "minecraft:model", "model": f"mcroyale:item/{gun.id}_icon"}}
+                 "model": {"type": "minecraft:model", "model": f"mcroyale:item/{gun.id}_icon"}},
+                {"when": ["firstperson_righthand", "firstperson_lefthand"], "model": first_person},
             ],
-            "fallback": {"type": "minecraft:model", "model": f"mcroyale:item/{gun.id}"},
+            "fallback": m("hip"),
         }
     }
 
@@ -632,6 +685,9 @@ def main(out_root):
 
         with open(os.path.join(models_dir, f"{gun.id}.json"), "w", encoding="utf-8") as f:
             json.dump(java_model(gun, layout, size), f, indent=2)
+        for pose in POSES[1:]:
+            with open(os.path.join(models_dir, f"{gun.id}_{pose}.json"), "w", encoding="utf-8") as f:
+                json.dump(java_model(gun, layout, size, pose), f, indent=2)
         with open(os.path.join(models_dir, f"{gun.id}_icon.json"), "w", encoding="utf-8") as f:
             json.dump({"parent": "minecraft:item/generated", "textures": {"layer0": f"mcroyale:item/{gun.id}_icon"}},
                       f, indent=2)

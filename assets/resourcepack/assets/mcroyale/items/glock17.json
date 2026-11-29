@@ -13,6 +13,43 @@
           "type": "minecraft:model",
           "model": "mcroyale:item/glock17_icon"
         }
+      },
+      {
+        "when": [
+          "firstperson_righthand",
+          "firstperson_lefthand"
+        ],
+        "model": {
+          "type": "minecraft:condition",
+          "property": "minecraft:keybind_down",
+          "keybind": "key.use",
+          "on_true": {
+            "type": "minecraft:condition",
+            "property": "minecraft:keybind_down",
+            "keybind": "key.attack",
+            "on_true": {
+              "type": "minecraft:model",
+              "model": "mcroyale:item/glock17_ads_fire"
+            },
+            "on_false": {
+              "type": "minecraft:model",
+              "model": "mcroyale:item/glock17_ads"
+            }
+          },
+          "on_false": {
+            "type": "minecraft:condition",
+            "property": "minecraft:keybind_down",
+            "keybind": "key.attack",
+            "on_true": {
+              "type": "minecraft:model",
+              "model": "mcroyale:item/glock17_hip_fire"
+            },
+            "on_false": {
+              "type": "minecraft:model",
+              "model": "mcroyale:item/glock17"
+            }
+          }
+        }
       }
     ],
     "fallback": {

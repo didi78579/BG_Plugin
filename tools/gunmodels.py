@@ -151,12 +151,12 @@ def desert_eagle() -> Gun:
 
 def default_display():
     # 손에 들었을 때 위치. Blockbench 의 Display 탭에서 미세 조정 가능
-    # 총은 장전된 쇠뇌(CROSSBOW)로 만들어지는데, 게임이 1인칭에서 장전된 쇠뇌를
-    # 화면 가운데로 옮기고 y축으로 10도 돌려서 그린다 → y -10 으로 되돌림.
-    # 3인칭은 총구가 앞, 손잡이가 아래로 오도록 회전 없음 (게임 화면으로 확인한 값).
+    # 예전에는 장전된 쇠뇌로 만들어서 게임이 1인칭에서 x -0.64블록, y축 10도를 더했는데,
+    # 이제 일반 아이템이라 그만큼을 위치에 직접 넣었다 (화면에서 보이는 위치는 예전과 같음).
+    # 3인칭은 ModelEngine 모델의 오른손 아이템 뼈(ir_gun)에서 이 값으로 그려진다.
     return {
-        "firstperson_righthand": {"rotation": [0, -10, 0], "translation": [3, 2.5, -2], "scale": [0.9, 0.9, 0.9]},
-        "firstperson_lefthand": {"rotation": [0, 10, 0], "translation": [-3, 2.5, -2], "scale": [0.9, 0.9, 0.9]},
+        "firstperson_righthand": {"rotation": [0, 0, 0], "translation": [-7.66, 2.5, -2.49], "scale": [0.9, 0.9, 0.9]},
+        "firstperson_lefthand": {"rotation": [0, 0, 0], "translation": [7.66, 2.5, -2.49], "scale": [0.9, 0.9, 0.9]},
         "thirdperson_righthand": {"rotation": [0, 0, 0], "translation": [0, 1.5, -2.5], "scale": [0.65, 0.65, 0.65]},
         "thirdperson_lefthand": {"rotation": [0, 0, 0], "translation": [0, 1.5, -2.5], "scale": [0.65, 0.65, 0.65]},
         "head": {"rotation": [0, 90, 0], "translation": [0, 6, 0], "scale": [1, 1, 1]},
@@ -447,21 +447,21 @@ def uv16(rect, size):
 SLIDE_BACK = 1.4
 
 
+# 1인칭 자세별 위치 (회전, 이동). 쇠뇌 보정을 미리 계산해 넣은 값
+FP_POSES = {
+    "hip": ([0, 0, 0], [-7.66, 2.5, -2.49]),
+    "hip_fire": ([7, 0, 0], [-7.45, 2.8, -1.31]),
+    "ads": ([0, 0, 0], [-8.73, 4.6, 1.25]),
+    "ads_fire": ([7, 0, 0], [-8.52, 4.9, 2.43]),
+}
+
+
 def pose_display(base, pose):
     d = json.loads(json.dumps(base))
-    fp = d["firstperson_righthand"]
-    if pose in ("ads", "ads_fire"):
-        fp["rotation"] = [0, -10, 0]
-        fp["translation"] = [1.3, 4.6, 1.5]
-        fp["scale"] = [0.9, 0.9, 0.9]
-    if pose in ("hip_fire", "ads_fire"):
-        fp["rotation"] = [fp["rotation"][0] + 7, fp["rotation"][1], fp["rotation"][2]]
-        t = fp["translation"]
-        fp["translation"] = [round(t[0], 2), round(t[1] + 0.3, 2), round(t[2] + 1.2, 2)]
-    lp = d["firstperson_lefthand"]
-    lp["rotation"] = [fp["rotation"][0], -fp["rotation"][1], fp["rotation"][2]]
-    lp["translation"] = [-fp["translation"][0], fp["translation"][1], fp["translation"][2]]
-    lp["scale"] = fp["scale"]
+    rot, tr = FP_POSES[pose]
+    d["firstperson_righthand"] = {"rotation": list(rot), "translation": list(tr), "scale": [0.9, 0.9, 0.9]}
+    d["firstperson_lefthand"] = {"rotation": [rot[0], -rot[1], -rot[2]], "translation": [-tr[0], tr[1], tr[2]],
+                                 "scale": [0.9, 0.9, 0.9]}
     return d
 
 

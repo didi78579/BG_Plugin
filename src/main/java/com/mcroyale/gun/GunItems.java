@@ -72,10 +72,11 @@ public final class GunItems {
     }
 
     /**
-     * 쇠뇌(CROSSBOW)에 화살을 장전된 상태로 넣어 두면 3인칭에서 양손으로 겨누는 자세가 된다.
-     * 화살은 실제로 발사되지 않는다(우클릭 사용은 플러그인이 막음).
+     * 바탕 아이템의 원래 기능(쇠뇌 장전 자세, 말 갑옷 장착 등)을 정리한다.
+     * 예전 설정처럼 쇠뇌(CROSSBOW)를 쓰면 장전된 상태로 넣어 3인칭에서 양손으로 겨누게 된다.
      */
     private void applyComponents(ItemStack item, GunDef gun) {
+        item.unsetData(DataComponentTypes.EQUIPPABLE);
         if (item.getType() == Material.CROSSBOW) {
             item.setData(DataComponentTypes.CHARGED_PROJECTILES,
                     ChargedProjectiles.chargedProjectiles(List.of(new ItemStack(Material.ARROW))));

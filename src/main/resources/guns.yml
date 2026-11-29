@@ -7,7 +7,7 @@
 # slots: 장착 가능한 파츠 칸 (SIGHT, MUZZLE, GRIP, MAGAZINE, STOCK)
 # tags: 파츠 호환 판정에 쓰는 분류
 # item-model: 리소스팩 모델 키 (예: mcroyale:ak47). 비워두면 기본 아이템 모양
-# material: CROSSBOW 이면 장전된 쇠뇌처럼 양손으로 들고 겨누는 자세가 된다
+# material: 바탕 아이템 (모양은 item-model 이 정함). 3인칭 양손 자세는 ModelEngine 모션이 담당
 
 # ───── 권총 ─────
 glock17:
@@ -16,7 +16,7 @@ glock17:
   category: PISTOL
   tags: [pistol]
   ammo: 9mm
-  material: CROSSBOW
+  material: IRON_HORSE_ARMOR
   damage: 3.0
   headshot: 2.0
   rpm: 420
@@ -40,7 +40,7 @@ m1911:
   category: PISTOL
   tags: [pistol]
   ammo: 45acp
-  material: CROSSBOW
+  material: IRON_HORSE_ARMOR
   damage: 4.0
   headshot: 2.0
   rpm: 320
@@ -64,7 +64,7 @@ desert_eagle:
   category: PISTOL
   tags: [pistol]
   ammo: 50ae
-  material: CROSSBOW
+  material: IRON_HORSE_ARMOR
   damage: 6.5
   headshot: 2.0
   rpm: 160
@@ -88,7 +88,7 @@ mp5:
   category: SMG
   tags: [smg]
   ammo: 9mm
-  material: CROSSBOW
+  material: IRON_HORSE_ARMOR
   damage: 2.9
   headshot: 1.8
   rpm: 800
@@ -111,7 +111,7 @@ vector:
   category: SMG
   tags: [smg]
   ammo: 45acp
-  material: CROSSBOW
+  material: IRON_HORSE_ARMOR
   damage: 2.7
   headshot: 1.8
   rpm: 1100
@@ -135,7 +135,7 @@ remington870:
   category: SHOTGUN
   tags: [shotgun]
   ammo: 12gauge
-  material: CROSSBOW
+  material: IRON_HORSE_ARMOR
   pellets: 9
   damage: 2.0
   headshot: 1.5
@@ -159,7 +159,7 @@ benelli_m4:
   category: SHOTGUN
   tags: [shotgun]
   ammo: 12gauge
-  material: CROSSBOW
+  material: IRON_HORSE_ARMOR
   pellets: 8
   damage: 1.8
   headshot: 1.5
@@ -183,7 +183,7 @@ saiga12:
   category: SHOTGUN
   tags: [shotgun]
   ammo: 12gauge
-  material: CROSSBOW
+  material: IRON_HORSE_ARMOR
   pellets: 8
   damage: 1.6
   headshot: 1.5
@@ -208,7 +208,7 @@ ak47:
   category: RIFLE
   tags: [rifle, ar]
   ammo: 762
-  material: CROSSBOW
+  material: IRON_HORSE_ARMOR
   damage: 4.6
   headshot: 2.0
   rpm: 600
@@ -231,7 +231,7 @@ m4a1:
   category: RIFLE
   tags: [rifle, ar]
   ammo: 556
-  material: CROSSBOW
+  material: IRON_HORSE_ARMOR
   damage: 4.0
   headshot: 2.0
   rpm: 750
@@ -254,7 +254,7 @@ hk416:
   category: RIFLE
   tags: [rifle, ar]
   ammo: 556
-  material: CROSSBOW
+  material: IRON_HORSE_ARMOR
   damage: 4.1
   headshot: 2.0
   rpm: 700
@@ -277,7 +277,7 @@ scar_h:
   category: RIFLE
   tags: [rifle, ar]
   ammo: 762
-  material: CROSSBOW
+  material: IRON_HORSE_ARMOR
   damage: 5.0
   headshot: 2.0
   rpm: 600
@@ -300,7 +300,7 @@ mk14:
   category: RIFLE
   tags: [rifle, dmr]
   ammo: 762
-  material: CROSSBOW
+  material: IRON_HORSE_ARMOR
   damage: 6.5
   headshot: 2.2
   rpm: 380
@@ -324,7 +324,7 @@ kar98k:
   category: RIFLE
   tags: [rifle, sniper]
   ammo: 762
-  material: CROSSBOW
+  material: IRON_HORSE_ARMOR
   damage: 14.0
   headshot: 2.5
   rpm: 45
@@ -348,7 +348,7 @@ awm:
   category: RIFLE
   tags: [rifle, sniper]
   ammo: 300mag
-  material: CROSSBOW
+  material: IRON_HORSE_ARMOR
   damage: 18.0
   headshot: 2.5
   rpm: 40
@@ -373,7 +373,7 @@ m249:
   category: LMG
   tags: [lmg]
   ammo: 556
-  material: CROSSBOW
+  material: IRON_HORSE_ARMOR
   damage: 3.8
   headshot: 1.8
   rpm: 800
@@ -396,7 +396,7 @@ pkm:
   category: LMG
   tags: [lmg]
   ammo: 762
-  material: CROSSBOW
+  material: IRON_HORSE_ARMOR
   damage: 4.6
   headshot: 1.8
   rpm: 650

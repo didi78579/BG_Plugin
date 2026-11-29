@@ -2,6 +2,7 @@ name: McRoyale
 version: '${version}'
 main: com.mcroyale.McRoyalePlugin
 api-version: '1.21'
+softdepend: [ModelEngine]
 description: 마인크래프트 배틀로얄 플러그인 (총기 시스템)
 commands:
   gun:

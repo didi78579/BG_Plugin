@@ -1,5 +1,6 @@
 package com.mcroyale.gun;
 
+import com.mcroyale.anim.GunPose;
 import io.papermc.paper.math.Angle;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -44,6 +45,7 @@ public final class GunManager {
     private final Map<UUID, PlayerGunState> states = new HashMap<>();
     private final Map<String, Integer> ammoCache = new HashMap<>();
     private long tick;
+    private GunPose pose = GunPose.NONE;
     private boolean applyingBulletDamage;
 
     // config.yml
@@ -87,6 +89,10 @@ public final class GunManager {
                 }
             }
         }
+    }
+
+    public void setPose(GunPose pose) {
+        this.pose = pose == null ? GunPose.NONE : pose;
     }
 
     public GunItems items() {
@@ -225,6 +231,7 @@ public final class GunManager {
         st.reloadStartTick = tick;
         st.reloadEndTick = tick + stats.reloadTicks();
         p.playSound(p.getLocation(), "item.crossbow.loading_start", SoundCategory.PLAYERS, 0.8f, 1.2f);
+        pose.onReloadStart(p, stats.reloadTicks());
     }
 
     /** 웅크리고 F (발사 모드 전환) */
@@ -263,6 +270,7 @@ public final class GunManager {
         flushInventory(p);
         cancelAds(p);
         states.remove(p.getUniqueId());
+        pose.remove(p);
     }
 
     private boolean infiniteAmmo(Player p) {
@@ -278,6 +286,7 @@ public final class GunManager {
             PlayerGunState st = states.get(p.getUniqueId());
             ItemStack item = p.getInventory().getItemInMainHand();
             GunDef gun = items.gunOf(item);
+            pose.update(p, gun != null, st != null && st.ads, st != null && st.reloading());
             if (gun != null && (tick % 10 == 0)) {
                 ItemStack upgraded = items.upgrade(item);
                 if (upgraded != null) {
@@ -370,6 +379,7 @@ public final class GunManager {
         if (st.burstRemaining > 0) st.burstRemaining--;
         setAmmoCached(item, ammo - 1);
         shoot(p, gun, stats, st);
+        pose.onShoot(p, st.ads);
         return true;
     }
 

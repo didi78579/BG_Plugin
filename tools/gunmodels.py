@@ -153,12 +153,12 @@ def default_display():
     # 손에 들었을 때 위치. Blockbench 의 Display 탭에서 미세 조정 가능
     # 총은 장전된 쇠뇌(CROSSBOW)로 만들어지는데, 게임이 1인칭에서 장전된 쇠뇌를
     # 화면 가운데로 옮기고 y축으로 10도 돌려서 그린다 → y -10 으로 되돌림.
-    # 3인칭은 총구가 앞, 손잡이가 아래로 오도록 z 180 (게임 화면으로 확인한 값).
+    # 3인칭은 총구가 앞, 손잡이가 아래로 오도록 y 180 (게임 화면으로 확인한 값).
     return {
         "firstperson_righthand": {"rotation": [0, -10, 0], "translation": [3, 2.5, -2], "scale": [0.9, 0.9, 0.9]},
         "firstperson_lefthand": {"rotation": [0, 10, 0], "translation": [-3, 2.5, -2], "scale": [0.9, 0.9, 0.9]},
-        "thirdperson_righthand": {"rotation": [0, 0, 180], "translation": [0, 1.5, -2.5], "scale": [0.65, 0.65, 0.65]},
-        "thirdperson_lefthand": {"rotation": [0, 0, 180], "translation": [0, 1.5, -2.5], "scale": [0.65, 0.65, 0.65]},
+        "thirdperson_righthand": {"rotation": [0, 180, 0], "translation": [0, 1.5, -2.5], "scale": [0.65, 0.65, 0.65]},
+        "thirdperson_lefthand": {"rotation": [0, 180, 0], "translation": [0, 1.5, -2.5], "scale": [0.65, 0.65, 0.65]},
         "head": {"rotation": [0, 90, 0], "translation": [0, 6, 0], "scale": [1, 1, 1]},
     }
 

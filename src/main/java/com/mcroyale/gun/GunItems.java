@@ -1,9 +1,15 @@
 package com.mcroyale.gun;
 
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.ChargedProjectiles;
+import io.papermc.paper.datacomponent.item.SwingAnimation;
+import io.papermc.paper.datacomponent.item.TooltipDisplay;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.entity.Player;
@@ -36,6 +42,13 @@ public final class GunItems {
 
     // ───────── 총 ─────────
 
+    /** 양손 자세용 숨은 화살 / 좌클릭 팔 휘두르기 숨김 설정 */
+    private boolean hideSwing;
+
+    public void setHideSwing(boolean hideSwing) {
+        this.hideSwing = hideSwing;
+    }
+
     public ItemStack createGun(GunDef gun, boolean loaded) {
         ItemStack item = new ItemStack(gun.material());
         item.editMeta(meta -> {
@@ -53,8 +66,50 @@ public final class GunItems {
                     new AttributeModifier(Keys.ATTACK_SPEED, 100, AttributeModifier.Operation.ADD_NUMBER, EquipmentSlotGroup.MAINHAND));
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_UNBREAKABLE);
         });
+        applyComponents(item, gun);
         refreshGunLore(item);
         return item;
+    }
+
+    /**
+     * 쇠뇌(CROSSBOW)에 화살을 장전된 상태로 넣어 두면 3인칭에서 양손으로 겨누는 자세가 된다.
+     * 화살은 실제로 발사되지 않는다(우클릭 사용은 플러그인이 막음).
+     */
+    private void applyComponents(ItemStack item, GunDef gun) {
+        if (item.getType() == Material.CROSSBOW) {
+            item.setData(DataComponentTypes.CHARGED_PROJECTILES,
+                    ChargedProjectiles.chargedProjectiles(List.of(new ItemStack(Material.ARROW))));
+            item.setData(DataComponentTypes.TOOLTIP_DISPLAY, TooltipDisplay.tooltipDisplay()
+                    .addHiddenComponents(DataComponentTypes.CHARGED_PROJECTILES, DataComponentTypes.UNBREAKABLE,
+                            DataComponentTypes.ATTRIBUTE_MODIFIERS));
+        }
+        if (hideSwing) {
+            item.setData(DataComponentTypes.ATTACK_ANIMATION,
+                    SwingAnimation.swingAnimation().type(SwingAnimation.Animation.NONE).duration(1));
+        } else {
+            item.resetData(DataComponentTypes.ATTACK_ANIMATION);
+        }
+    }
+
+    /**
+     * 설정이 바뀌기 전에 만든 총(괭이 모양, 모델 없음)을 현재 설정에 맞게 고친다.
+     * 고칠 게 없으면 null, 있으면 새 아이템(잔탄, 파츠, 발사 모드, 고유번호 유지)
+     */
+    public ItemStack upgrade(ItemStack item) {
+        GunDef gun = gunOf(item);
+        if (gun == null) return null;
+        boolean wrongType = item.getType() != gun.material();
+        NamespacedKey model = item.getItemMeta().hasItemModel() ? item.getItemMeta().getItemModel() : null;
+        boolean wrongModel = !java.util.Objects.equals(model, gun.itemModel());
+        boolean wrongCharge = item.getType() == Material.CROSSBOW && !item.hasData(DataComponentTypes.CHARGED_PROJECTILES);
+        SwingAnimation swing = item.getData(DataComponentTypes.ATTACK_ANIMATION);
+        boolean wrongSwing = hideSwing != (swing != null && swing.type() == SwingAnimation.Animation.NONE);
+        if (!wrongType && !wrongModel && !wrongCharge && !wrongSwing) return null;
+        ItemStack out = wrongType ? item.withType(gun.material()) : item.clone();
+        out.editMeta(meta -> meta.setItemModel(gun.itemModel()));
+        applyComponents(out, gun);
+        refreshGunLore(out);
+        return out;
     }
 
     public GunDef gunOf(ItemStack item) {
@@ -145,8 +200,8 @@ public final class GunItems {
                 }
             }
             lore.add(Component.empty());
-            lore.add(plain("우클릭 사격 · 좌클릭 정조준 · F 장전", NamedTextColor.DARK_GRAY));
-            lore.add(plain("웅크리고 F 발사 모드 · 웅크리고 좌클릭 파츠", NamedTextColor.DARK_GRAY));
+            lore.add(plain("좌클릭 사격 · 우클릭 조준 · F 장전", NamedTextColor.DARK_GRAY));
+            lore.add(plain("웅크리고 F 발사 모드 · 웅크리고 Q 파츠", NamedTextColor.DARK_GRAY));
             meta.lore(lore);
         });
     }

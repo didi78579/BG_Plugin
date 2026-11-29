@@ -58,12 +58,12 @@ public final class GunListener implements Listener {
         e.setUseInteractedBlock(org.bukkit.event.Event.Result.DENY);
         e.setUseItemInHand(org.bukkit.event.Event.Result.DENY);
         switch (e.getAction()) {
-            case RIGHT_CLICK_AIR, RIGHT_CLICK_BLOCK -> manager.onTrigger(p);
+            case RIGHT_CLICK_AIR, RIGHT_CLICK_BLOCK -> manager.onAim(p);
             case LEFT_CLICK_AIR, LEFT_CLICK_BLOCK -> {
+                // Q로 버릴 때 따라오는 팔 휘두르기는 사격으로 치지 않음
                 Long dropped = lastDrop.get(p.getUniqueId());
                 if (dropped != null && System.currentTimeMillis() - dropped < 120) return;
-                if (p.isSneaking()) openParts(p);
-                else manager.toggleAds(p);
+                manager.onTrigger(p);
             }
             default -> {
             }
@@ -82,14 +82,13 @@ public final class GunListener implements Listener {
         if (holdingGun(e.getPlayer())) e.setCancelled(true);
     }
 
-    /** 총으로 때리는 근접 공격은 막고, 좌클릭으로 취급해 정조준 */
+    /** 총으로 때리는 근접 공격은 막고, 좌클릭 사격으로 처리 */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onMelee(EntityDamageByEntityEvent e) {
         if (manager.isApplyingBulletDamage()) return;
         if (!(e.getDamager() instanceof Player p) || !holdingGun(p)) return;
         e.setCancelled(true);
-        if (p.isSneaking()) openParts(p);
-        else manager.toggleAds(p);
+        manager.onTrigger(p);
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -121,9 +120,22 @@ public final class GunListener implements Listener {
         manager.onHandChanged(p);
     }
 
+    /** 웅크리고 Q: 손에 든 총을 버리는 대신 파츠 창 열기 */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onDropForParts(PlayerDropItemEvent e) {
+        Player p = e.getPlayer();
+        lastDrop.put(p.getUniqueId(), System.currentTimeMillis());
+        ItemStack stack = e.getItemDrop().getItemStack();
+        if (!p.isSneaking() || items.gunOf(stack) == null) return;
+        // 손에서 버린 경우에만 (인벤토리 창에서 버린 건 그대로 버림)
+        if (!p.getInventory().getItemInMainHand().getType().isAir()) return;
+        if (p.getOpenInventory().getTopInventory().getHolder(false) instanceof PartsGui) return;
+        e.setCancelled(true);
+        plugin.getServer().getScheduler().runTask(plugin, () -> openParts(p));
+    }
+
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onDrop(PlayerDropItemEvent e) {
-        lastDrop.put(e.getPlayer().getUniqueId(), System.currentTimeMillis());
         ItemStack stack = e.getItemDrop().getItemStack();
         if (items.gunOf(stack) == null) return;
         if (manager.flush(stack)) e.getItemDrop().setItemStack(stack);

@@ -3,8 +3,15 @@
 creative-infinite-ammo: true
 # 탄창이 비었을 때 자동 장전
 auto-reload: true
+# 좌클릭 사격: 연사 모드에서 클릭 한 번마다 이 시간(ms) 동안 계속 발사
+# (마인크래프트는 왼쪽 버튼을 누르고 있는지 서버에 알려주지 않아서, 빠르게 연타하면 끊김 없이 연사됨)
+click-fire-ms: 230
+# 우클릭 조준: hold = 누르고 있는 동안만 조준 / toggle = 누를 때마다 켜고 끄기
+aim-mode: hold
 # 우클릭을 이 시간(ms) 안에 다시 받으면 "계속 누르고 있음"으로 판단
-trigger-hold-ms: 260
+aim-hold-ms: 320
+# 좌클릭할 때 총을 휘두르는 팔 모션 숨기기 (테스트 후 켜기 권장)
+hide-swing-animation: false
 
 spread:
   # 정조준(ADS) 시 탄퍼짐 배율

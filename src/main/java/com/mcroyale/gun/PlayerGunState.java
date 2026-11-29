@@ -3,6 +3,7 @@ package com.mcroyale.gun;
 /** 플레이어별 사격 상태 (메모리에만 보관) */
 final class PlayerGunState {
     long lastTriggerMs;
+    long lastAimMs;
     long nextShotMs;
     long lastShotMs;
     int burstRemaining;

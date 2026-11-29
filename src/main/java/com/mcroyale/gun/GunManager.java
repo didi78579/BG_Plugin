@@ -49,7 +49,9 @@ public final class GunManager {
     // config.yml
     private boolean creativeInfinite;
     private boolean autoReload;
-    private long triggerHoldMs;
+    private long triggerHoldMs;   // 좌클릭 한 번이 연사로 이어지는 시간
+    private boolean aimHold;      // true: 우클릭을 누르고 있는 동안만 조준, false: 누를 때마다 전환
+    private long aimHoldMs;
     private double adsSpread, movingSpread, airborneSpread, sneakingSpread;
     private double adsRecoil, sneakingRecoil;
     private boolean tracerEnabled;
@@ -64,7 +66,10 @@ public final class GunManager {
     public void loadConfig(FileConfiguration c) {
         creativeInfinite = c.getBoolean("creative-infinite-ammo", true);
         autoReload = c.getBoolean("auto-reload", true);
-        triggerHoldMs = c.getLong("trigger-hold-ms", 260);
+        triggerHoldMs = c.getLong("click-fire-ms", 230);
+        aimHold = !"toggle".equalsIgnoreCase(c.getString("aim-mode", "hold"));
+        aimHoldMs = c.getLong("aim-hold-ms", 320);
+        items.setHideSwing(c.getBoolean("hide-swing-animation", false));
         adsSpread = c.getDouble("spread.ads", 0.35);
         movingSpread = c.getDouble("spread.moving", 1.6);
         airborneSpread = c.getDouble("spread.airborne", 2.5);
@@ -139,7 +144,11 @@ public final class GunManager {
 
     // ───────── 입력 ─────────
 
-    /** 우클릭 (사격). 우클릭을 누르고 있으면 클라이언트가 약 0.2초마다 다시 보낸다 */
+    /**
+     * 좌클릭 (사격).
+     * 마인크래프트는 왼쪽 버튼을 "누르고 있는지"를 서버에 알려주지 않기 때문에,
+     * 연사 모드에서는 클릭 한 번마다 click-fire-ms 동안 계속 쏜다. 빠르게 연타하면 끊김 없이 연사된다.
+     */
     public void onTrigger(Player p) {
         ItemStack item = p.getInventory().getItemInMainHand();
         GunDef gun = items.gunOf(item);
@@ -157,13 +166,20 @@ public final class GunManager {
         tryFire(p, item, gun, st, now);
     }
 
-    /** 좌클릭 (정조준 전환) */
-    public void toggleAds(Player p) {
+    /** 우클릭 (조준). 누르고 있으면 클라이언트가 약 0.2초마다 다시 보낸다 */
+    public void onAim(Player p) {
         ItemStack item = p.getInventory().getItemInMainHand();
         GunDef gun = items.gunOf(item);
         if (gun == null) return;
         PlayerGunState st = state(p);
-        setAds(p, st, !st.ads, items.stats(item, gun));
+        long now = System.currentTimeMillis();
+        boolean newPress = now - st.lastAimMs > aimHoldMs;
+        st.lastAimMs = now;
+        if (aimHold) {
+            setAds(p, st, true, items.stats(item, gun));
+        } else if (newPress) {
+            setAds(p, st, !st.ads, items.stats(item, gun));
+        }
     }
 
     private void setAds(Player p, PlayerGunState st, boolean on, GunStats stats) {
@@ -262,6 +278,13 @@ public final class GunManager {
             PlayerGunState st = states.get(p.getUniqueId());
             ItemStack item = p.getInventory().getItemInMainHand();
             GunDef gun = items.gunOf(item);
+            if (gun != null && (tick % 10 == 0)) {
+                ItemStack upgraded = items.upgrade(item);
+                if (upgraded != null) {
+                    p.getInventory().setItemInMainHand(upgraded);
+                    item = upgraded;
+                }
+            }
             if (st == null) {
                 if (gun != null) showHud(p, item, gun, null);
                 continue;
@@ -270,6 +293,7 @@ public final class GunManager {
                 if (st.ads || st.reloading()) onHandChanged(p);
                 continue;
             }
+            if (aimHold && st.ads && now - st.lastAimMs > aimHoldMs) setAds(p, st, false, null);
             if (st.reloading()) {
                 if (!st.reloadGunUuid.equals(items.uuidOf(item)) || st.reloadSlot != p.getInventory().getHeldItemSlot()) {
                     onHandChanged(p);

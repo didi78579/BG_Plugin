@@ -1001,7 +1001,7 @@
   "display": {
     "firstperson_righthand": {
       "rotation": [
-        0,
+        90,
         -65,
         0
       ],
@@ -1018,7 +1018,7 @@
     },
     "firstperson_lefthand": {
       "rotation": [
-        0,
+        90,
         65,
         0
       ],

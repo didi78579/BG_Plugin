@@ -18,8 +18,8 @@ import java.util.UUID;
 
 /**
  * 총을 들면 플레이어에게 ModelEngine 모델(mcroyale_gunner)을 씌운다.
- * 모델은 플레이어 스킨을 입은 팔다리 뼈(phead_/pbody_/prarm_/plarm_/prleg_/plleg_)와
- * 오른손 아이템 뼈(ir_gun)로 되어 있고, 원래 플레이어 몸은 다른 사람에게 숨긴다.
+ * 모델은 전투복 캐릭터(팔다리 큐브)와 오른손 아이템 뼈(ir_gun)로 되어 있고, 원래 플레이어 몸은 다른 사람에게 숨긴다.
+ * 모델을 플레이어 스킨 버전(phead_/prarm_ 등)으로 바꾸면 스킨도 자동으로 입힌다 (ModelEngine 셰이더 필요).
  *
  * 모션 이름 (Blockbench 에서 고칠 수 있음):
  *   hold       허리 높이 양손 파지 (반복)

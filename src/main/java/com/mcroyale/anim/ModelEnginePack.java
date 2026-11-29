@@ -29,8 +29,9 @@ import java.util.zip.ZipOutputStream;
  * 서버 기본 리소스팩(server.properties)은 그대로 두고 하나 더 얹는 방식.
  * 내장 HTTP 서버로 팩을 내려주므로 친구가 접속하려면 이 포트도 방화벽에서 열어야 한다.
  * <p>
- * ModelEngine R4.1.1 의 팩은 26.2(포맷 96)까지만 셰이더 오버레이가 있어서,
- * 가장 최신 오버레이가 그 이후 버전에도 적용되도록 pack.mcmeta 를 고친다(patch-overlays).
+ * ModelEngine R4.1.1 의 팩에 든 코어 셰이더(플레이어 스킨 팔다리용)는 26.3 의 새 셰이더 방식에서
+ * 컴파일되지 않아 게임이 팩 전체를 거부한다. 그래서 기본으로 셰이더와 스킨 팔다리 파일을 빼고 보낸다(strip-shaders).
+ * ModelEngine 이 26.3 을 지원하면 strip-shaders: false 로 되돌리면 된다.
  */
 final class ModelEnginePack {
     private static final UUID PACK_ID = UUID.nameUUIDFromBytes("mcroyale:modelengine".getBytes(StandardCharsets.UTF_8));
@@ -40,6 +41,7 @@ final class ModelEnginePack {
     private final int port;
     private final String publicHost;
     private final boolean patchOverlays;
+    private final boolean stripShaders;
     private final boolean required;
     private HttpServer server;
 
@@ -53,7 +55,8 @@ final class ModelEnginePack {
         this.enabled = c.getBoolean("third-person-motion.pack.enabled", true);
         this.port = c.getInt("third-person-motion.pack.port", 25580);
         this.publicHost = c.getString("third-person-motion.pack.public-host", "");
-        this.patchOverlays = c.getBoolean("third-person-motion.pack.patch-overlays", true);
+        this.patchOverlays = c.getBoolean("third-person-motion.pack.patch-overlays", false);
+        this.stripShaders = c.getBoolean("third-person-motion.pack.strip-shaders", true);
         this.required = c.getBoolean("third-person-motion.pack.required", false);
     }
 
@@ -104,6 +107,7 @@ final class ModelEnginePack {
                 while (entries.hasMoreElements()) {
                     ZipEntry e = entries.nextElement();
                     if (e.isDirectory()) continue;
+                    if (stripShaders && isShaderStuff(e.getName())) continue;
                     byte[] content = zip.getInputStream(e).readAllBytes();
                     if (patchOverlays && e.getName().equals("pack.mcmeta")) content = patchMeta(content);
                     out.putNextEntry(new ZipEntry(e.getName()));
@@ -120,6 +124,13 @@ final class ModelEnginePack {
             plugin.getLogger().warning("ModelEngine 리소스팩을 읽을 수 없습니다: " + ex);
             return data != null;
         }
+    }
+
+    private static boolean isShaderStuff(String name) {
+        return name.contains("/shaders/")
+                || name.contains("models/custom/entities/player/")
+                || name.endsWith("items/player_head.json")
+                || name.endsWith("models/item/player_head.json");
     }
 
     /** 가장 최신 오버레이의 최대 포맷을 크게 늘려서 이후 버전에도 적용되게 한다 */

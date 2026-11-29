@@ -286,6 +286,17 @@ def build():
 
 
 def main(repo):
+    global MODE
+    MODE = "soldier"
+    soldier, _ = build()
+    soldier["name"] = soldier["model_identifier"] = "mcroyale_gunner_soldier"
+    sdata = json.dumps(soldier, ensure_ascii=False, indent=1)
+    for path in [os.path.join(repo, "assets", "models", "modelengine", "mcroyale_gunner_soldier.bbmodel"),
+                 os.path.join(repo, "src", "main", "resources", "modelengine", "mcroyale_gunner_soldier.bbmodel")]:
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(sdata)
+        print("wrote", path)
+    MODE = os.environ.get("GUNNER_MODE", "player")
     model, img = build()
     data = json.dumps(model, ensure_ascii=False, indent=1)
     img.save(os.path.join(repo, "assets", "art", "gunner_texture.png"))

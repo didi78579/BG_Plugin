@@ -92,7 +92,8 @@ public final class GunCommand implements TabExecutor {
             }
             case "pose" -> {
                 if (!(sender instanceof Player p)) return error(sender, "플레이어만 쓸 수 있습니다.");
-                String err = manager.pose().preview(p);
+                String model = args.length >= 2 && args[1].equalsIgnoreCase("soldier") ? "mcroyale_gunner_soldier" : null;
+                String err = manager.pose().preview(p, model);
                 if (err != null) return error(sender, err);
                 sender.sendMessage(Component.text("앞에 세운 마네킹이 파지 → 조준 사격 → 사격 → 장전 모션을 보여줍니다 (14초).", NamedTextColor.GREEN));
                 return true;

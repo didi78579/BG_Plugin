@@ -11,7 +11,7 @@ import java.util.List;
 
 /** 플러그인에 들어 있는 ModelEngine 모델(.bbmodel)을 plugins/ModelEngine/blueprints/mcroyale/ 에 복사 */
 final class Blueprints {
-    private static final List<String> FILES = List.of("mcroyale_gunner.bbmodel");
+    private static final List<String> FILES = List.of("mcroyale_gunner.bbmodel", "mcroyale_gunner_soldier.bbmodel");
 
     private Blueprints() {
     }

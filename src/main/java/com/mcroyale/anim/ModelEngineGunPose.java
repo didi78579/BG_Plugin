@@ -83,7 +83,7 @@ final class ModelEngineGunPose implements GunPose {
     }
 
     private Session attach(Player p) {
-        ActiveModel model = attachModel(p, p);
+        ActiveModel model = attachModel(p, p, modelId);
         if (model == null) return null;
         plugin.getLogger().info(p.getName() + " 에게 3인칭 총 모델을 씌웠습니다 (다른 사람에게만 보임).");
         Session s = new Session();
@@ -93,16 +93,16 @@ final class ModelEngineGunPose implements GunPose {
     }
 
     /** entity 에 모델을 씌우고 skin 플레이어의 스킨을 입힌다 */
-    private ActiveModel attachModel(org.bukkit.entity.LivingEntity entity, Player skin) {
+    private ActiveModel attachModel(org.bukkit.entity.LivingEntity entity, Player skin, String id) {
         if (ModelEngineAPI.getAPI() == null) {
             plugin.getLogger().warning("ModelEngine API 가 준비되지 않았습니다.");
             return null;
         }
         ActiveModel model;
         try {
-            model = ModelEngineAPI.createActiveModel(modelId);
+            model = ModelEngineAPI.createActiveModel(id);
         } catch (Throwable t) {
-            plugin.getLogger().warning("ModelEngine 모델 '" + modelId + "' 을 만들 수 없습니다: " + t.getMessage());
+            plugin.getLogger().warning("ModelEngine 모델 '" + id + "' 을 만들 수 없습니다: " + t.getMessage());
             return null;
         }
         if (model == null) return null;
@@ -118,7 +118,8 @@ final class ModelEngineGunPose implements GunPose {
     }
 
     @Override
-    public String preview(Player p) {
+    public String preview(Player p, String modelOverride) {
+        String id = modelOverride == null ? modelId : modelOverride;
         org.bukkit.inventory.ItemStack gun = p.getInventory().getItemInMainHand().clone();
         org.bukkit.Location loc = p.getLocation().add(p.getLocation().getDirection().setY(0).normalize().multiply(3));
         loc.setYaw(p.getLocation().getYaw() + 180);
@@ -130,11 +131,18 @@ final class ModelEngineGunPose implements GunPose {
             m.setPersistent(false);
             m.getEquipment().setItemInMainHand(gun);
         });
-        ActiveModel model = attachModel(dummy, p);
+        ActiveModel model = attachModel(dummy, p, id);
         if (model == null) {
             dummy.remove();
-            return "모델 '" + modelId + "' 을 만들 수 없습니다. 콘솔 로그를 확인하세요.";
+            return "모델 '" + id + "' 을 만들 수 없습니다. 콘솔 로그를 확인하세요.";
         }
+        StringBuilder info = new StringBuilder("미리보기 모델 " + id + " 뼈:");
+        for (ModelBone bone : model.getBones().values()) {
+            info.append(' ').append(bone.getBoneId()).append(bone.getImmutableBoneBehaviors().keySet().stream()
+                    .map(t -> t.getClass().getSimpleName() + ":" + t).toList());
+            info.append(bone.isRenderer() ? "(R)" : "").append(bone.isVisible() ? "" : "(숨김)");
+        }
+        plugin.getLogger().info(info.toString());
         AnimationHandler ah = model.getAnimationHandler();
         // 0초 파지 → 2초 조준 + 사격 3번 → 5초 파지 + 사격 2번 → 7초 장전 → 10초 파지 → 14초 제거
         var sched = plugin.getServer().getScheduler();
@@ -151,7 +159,7 @@ final class ModelEngineGunPose implements GunPose {
         sched.runTaskLater(plugin, () -> {
             ModeledEntity me = ModelEngineAPI.getModeledEntity(dummy);
             if (me != null) {
-                me.removeModel(modelId).ifPresent(ActiveModel::destroy);
+                me.removeModel(id).ifPresent(ActiveModel::destroy);
                 ModelEngineAPI.removeModeledEntity(dummy);
             }
             dummy.remove();

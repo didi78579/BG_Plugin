@@ -10,6 +10,7 @@
 
 # ───── 권총 ─────
 glock17:
+  item-model: mcroyale:glock17
   name: Glock 17
   category: PISTOL
   tags: [pistol]
@@ -33,6 +34,7 @@ glock17:
   pitch: 1.6
 
 m1911:
+  item-model: mcroyale:m1911
   name: M1911
   category: PISTOL
   tags: [pistol]
@@ -56,6 +58,7 @@ m1911:
   pitch: 1.4
 
 desert_eagle:
+  item-model: mcroyale:desert_eagle
   name: Desert Eagle
   category: PISTOL
   tags: [pistol]

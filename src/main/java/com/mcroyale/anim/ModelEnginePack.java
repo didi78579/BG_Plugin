@@ -165,7 +165,11 @@ final class ModelEnginePack {
     void send(Player p) {
         if (server == null) return;
         plugin.getServer().getScheduler().runTaskLaterAsynchronously(plugin, () -> {
-            if (!refresh() || !p.isOnline()) return;
+            if (!refresh()) {
+                plugin.getLogger().warning("ModelEngine 리소스팩(plugins/ModelEngine/resource pack.zip)이 아직 없어서 " + p.getName() + " 에게 보내지 못했습니다.");
+                return;
+            }
+            if (!p.isOnline()) return;
             String host = publicHost;
             if (host == null || host.isBlank()) {
                 var vh = p.getVirtualHost();
@@ -176,6 +180,7 @@ final class ModelEnginePack {
             ResourcePackInfo info = ResourcePackInfo.resourcePackInfo(PACK_ID, uri, sha1);
             p.sendResourcePacks(ResourcePackRequest.resourcePackRequest()
                     .packs(info).replace(false).required(required).build());
+            plugin.getLogger().info(p.getName() + " 에게 ModelEngine 리소스팩 전송: " + uri);
         }, 40L);
     }
 }

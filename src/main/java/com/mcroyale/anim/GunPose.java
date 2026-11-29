@@ -22,6 +22,9 @@ public interface GunPose {
 
     void shutdown();
 
+    /** 내 앞에 마네킹을 세워 모션을 차례로 보여준다 (자기 모습은 3인칭에서 안 보이므로 확인용). 실패 시 이유, 성공 시 null */
+    String preview(Player p);
+
     GunPose NONE = new GunPose() {
         public void update(Player p, boolean holding, boolean ads, boolean reloading) {}
         public void onShoot(Player p, boolean ads) {}
@@ -29,6 +32,7 @@ public interface GunPose {
         public void remove(Player p) {}
         public void onJoin(Player p) {}
         public void shutdown() {}
+        public String preview(Player p) { return "ModelEngine 이 없거나 3인칭 모션이 꺼져 있습니다."; }
     };
 
     static GunPose create(JavaPlugin plugin) {

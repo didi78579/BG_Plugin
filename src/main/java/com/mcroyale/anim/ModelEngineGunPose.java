@@ -83,7 +83,21 @@ final class ModelEngineGunPose implements GunPose {
     }
 
     private Session attach(Player p) {
-        if (ModelEngineAPI.getAPI() == null) return null;
+        ActiveModel model = attachModel(p, p);
+        if (model == null) return null;
+        plugin.getLogger().info(p.getName() + " 에게 3인칭 총 모델을 씌웠습니다 (다른 사람에게만 보임).");
+        Session s = new Session();
+        s.model = model;
+        sessions.put(p.getUniqueId(), s);
+        return s;
+    }
+
+    /** entity 에 모델을 씌우고 skin 플레이어의 스킨을 입힌다 */
+    private ActiveModel attachModel(org.bukkit.entity.LivingEntity entity, Player skin) {
+        if (ModelEngineAPI.getAPI() == null) {
+            plugin.getLogger().warning("ModelEngine API 가 준비되지 않았습니다.");
+            return null;
+        }
         ActiveModel model;
         try {
             model = ModelEngineAPI.createActiveModel(modelId);
@@ -92,18 +106,57 @@ final class ModelEngineGunPose implements GunPose {
             return null;
         }
         if (model == null) return null;
-        ModeledEntity me = ModelEngineAPI.getOrCreateModeledEntity(p);
+        ModeledEntity me = ModelEngineAPI.getOrCreateModeledEntity(entity);
         me.addModel(model, false);
         me.setBaseEntityVisible(false);
         for (ModelBone bone : model.getBones().values()) {
-            bone.getBoneBehavior(BoneBehaviorTypes.PLAYER_LIMB).ifPresent(limb -> limb.setTexture(p));
+            bone.getBoneBehavior(BoneBehaviorTypes.PLAYER_LIMB).ifPresent(limb -> limb.setTexture(skin));
             bone.getBoneBehavior(BoneBehaviorTypes.ITEM).ifPresent(item ->
-                    item.setItemProvider(new HeldItem.EquipmentSupplier(p, EquipmentSlot.HAND)));
+                    item.setItemProvider(new HeldItem.EquipmentSupplier(entity, EquipmentSlot.HAND)));
         }
-        Session s = new Session();
-        s.model = model;
-        sessions.put(p.getUniqueId(), s);
-        return s;
+        return model;
+    }
+
+    @Override
+    public String preview(Player p) {
+        org.bukkit.inventory.ItemStack gun = p.getInventory().getItemInMainHand().clone();
+        org.bukkit.Location loc = p.getLocation().add(p.getLocation().getDirection().setY(0).normalize().multiply(3));
+        loc.setYaw(p.getLocation().getYaw() + 180);
+        loc.setPitch(0);
+        org.bukkit.entity.Mannequin dummy = p.getWorld().spawn(loc, org.bukkit.entity.Mannequin.class, m -> {
+            m.setProfile(io.papermc.paper.datacomponent.item.ResolvableProfile.resolvableProfile(p.getPlayerProfile()));
+            m.setImmovable(true);
+            m.setInvulnerable(true);
+            m.setPersistent(false);
+            m.getEquipment().setItemInMainHand(gun);
+        });
+        ActiveModel model = attachModel(dummy, p);
+        if (model == null) {
+            dummy.remove();
+            return "모델 '" + modelId + "' 을 만들 수 없습니다. 콘솔 로그를 확인하세요.";
+        }
+        AnimationHandler ah = model.getAnimationHandler();
+        // 0초 파지 → 2초 조준 + 사격 3번 → 5초 파지 + 사격 2번 → 7초 장전 → 10초 파지 → 14초 제거
+        var sched = plugin.getServer().getScheduler();
+        sched.runTaskLater(plugin, () -> ah.playAnimation("hold", 0.15, 0.15, 1, true), 2L);
+        sched.runTaskLater(plugin, () -> { ah.stopAnimation("hold"); ah.playAnimation("aim", 0.15, 0.15, 1, true); }, 40L);
+        for (long t : new long[]{60, 70, 80}) {
+            sched.runTaskLater(plugin, () -> { ah.forceStopAnimation("aim_shoot"); ah.playAnimation("aim_shoot", 0, 0.08, 1, true); }, t);
+        }
+        sched.runTaskLater(plugin, () -> { ah.stopAnimation("aim"); ah.playAnimation("hold", 0.15, 0.15, 1, true); }, 100L);
+        for (long t : new long[]{110, 120}) {
+            sched.runTaskLater(plugin, () -> { ah.forceStopAnimation("shoot"); ah.playAnimation("shoot", 0, 0.08, 1, true); }, t);
+        }
+        sched.runTaskLater(plugin, () -> ah.playAnimation("reload", 0.1, 0.15, 1, true), 140L);
+        sched.runTaskLater(plugin, () -> {
+            ModeledEntity me = ModelEngineAPI.getModeledEntity(dummy);
+            if (me != null) {
+                me.removeModel(modelId).ifPresent(ActiveModel::destroy);
+                ModelEngineAPI.removeModeledEntity(dummy);
+            }
+            dummy.remove();
+        }, 280L);
+        return null;
     }
 
     @Override

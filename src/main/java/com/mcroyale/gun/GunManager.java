@@ -91,6 +91,10 @@ public final class GunManager {
         }
     }
 
+    public GunPose pose() {
+        return pose;
+    }
+
     public void setPose(GunPose pose) {
         this.pose = pose == null ? GunPose.NONE : pose;
     }

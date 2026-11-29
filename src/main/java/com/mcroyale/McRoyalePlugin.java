@@ -49,6 +49,11 @@ public final class McRoyalePlugin extends JavaPlugin implements Listener {
         pose.onJoin(e.getPlayer());
     }
 
+    @EventHandler
+    public void onPackStatus(org.bukkit.event.player.PlayerResourcePackStatusEvent e) {
+        getLogger().info(e.getPlayer().getName() + " 리소스팩 " + e.getID() + ": " + e.getStatus());
+    }
+
     @Override
     public void onDisable() {
         if (guns != null) {

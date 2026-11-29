@@ -90,6 +90,13 @@ public final class GunCommand implements TabExecutor {
                         .append(Component.text(String.join(", ", reg.parts().keySet()), NamedTextColor.WHITE)));
                 return true;
             }
+            case "pose" -> {
+                if (!(sender instanceof Player p)) return error(sender, "플레이어만 쓸 수 있습니다.");
+                String err = manager.pose().preview(p);
+                if (err != null) return error(sender, err);
+                sender.sendMessage(Component.text("앞에 세운 마네킹이 파지 → 조준 사격 → 사격 → 장전 모션을 보여줍니다 (14초).", NamedTextColor.GREEN));
+                return true;
+            }
             case "reload" -> {
                 reloadAction.run();
                 sender.sendMessage(Component.text("총기 설정을 다시 불러왔습니다.", NamedTextColor.GREEN));
@@ -142,7 +149,7 @@ public final class GunCommand implements TabExecutor {
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         GunRegistry reg = manager.registry();
-        if (args.length == 1) return filter(List.of("give", "kit", "ammo", "part", "list", "reload"), args[0]);
+        if (args.length == 1) return filter(List.of("give", "kit", "ammo", "part", "list", "pose", "reload"), args[0]);
         if (args.length == 2) {
             return switch (args[0].toLowerCase(Locale.ROOT)) {
                 case "give", "kit" -> filter(new ArrayList<>(reg.guns().keySet()), args[1]);

@@ -794,14 +794,14 @@
   "display": {
     "firstperson_righthand": {
       "rotation": [
-        90,
-        -65,
+        0,
+        -10,
         0
       ],
       "translation": [
-        0,
-        1,
-        0
+        3,
+        2.5,
+        -2
       ],
       "scale": [
         0.9,
@@ -811,14 +811,14 @@
     },
     "firstperson_lefthand": {
       "rotation": [
-        90,
-        65,
+        0,
+        10,
         0
       ],
       "translation": [
-        0,
-        1,
-        0
+        -3,
+        2.5,
+        -2
       ],
       "scale": [
         0.9,
@@ -828,7 +828,7 @@
     },
     "thirdperson_righthand": {
       "rotation": [
-        -90,
+        180,
         0,
         0
       ],
@@ -845,7 +845,7 @@
     },
     "thirdperson_lefthand": {
       "rotation": [
-        -90,
+        180,
         0,
         0
       ],

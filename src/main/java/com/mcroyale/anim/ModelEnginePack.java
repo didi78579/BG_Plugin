@@ -30,8 +30,8 @@ import java.util.zip.ZipOutputStream;
  * 내장 HTTP 서버로 팩을 내려주므로 친구가 접속하려면 이 포트도 방화벽에서 열어야 한다.
  * <p>
  * ModelEngine R4.1.1 의 팩에 든 코어 셰이더(플레이어 스킨 팔다리용)는 26.3 의 새 셰이더 방식에서
- * 컴파일되지 않아 게임이 팩 전체를 거부한다. 그래서 기본으로 셰이더와 스킨 팔다리 파일을 빼고 보낸다(strip-shaders).
- * ModelEngine 이 26.3 을 지원하면 strip-shaders: false 로 되돌리면 된다.
+ * 컴파일되지 않아 게임이 팩 전체를 거부한다. 그래서 서버는 26.2 를 쓴다.
+ * 26.3 이상에서 스킨 대신 전투복 모델을 쓸 때는 strip-shaders: true 로 셰이더를 빼고 보낸다.
  */
 final class ModelEnginePack {
     private static final UUID PACK_ID = UUID.nameUUIDFromBytes("mcroyale:modelengine".getBytes(StandardCharsets.UTF_8));
@@ -56,7 +56,7 @@ final class ModelEnginePack {
         this.port = c.getInt("third-person-motion.pack.port", 25580);
         this.publicHost = c.getString("third-person-motion.pack.public-host", "");
         this.patchOverlays = c.getBoolean("third-person-motion.pack.patch-overlays", false);
-        this.stripShaders = c.getBoolean("third-person-motion.pack.strip-shaders", true);
+        this.stripShaders = c.getBoolean("third-person-motion.pack.strip-shaders", false);
         this.required = c.getBoolean("third-person-motion.pack.required", false);
     }
 

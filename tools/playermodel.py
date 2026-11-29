@@ -12,9 +12,9 @@ ModelEngine 총잡이 모델(mcroyale_gunner.bbmodel) 생성기.
     rleg / lleg         다리
 
 두 가지 모드:
-  soldier (기본)  전투복 캐릭터. 큐브 + 텍스처로 그려서 셰이더가 필요 없음 (26.3 에서 동작)
-  player          플레이어 스킨. 뼈 이름에 phead_/pbody_/prarm_/plarm_/prleg_/plleg_ 를 붙이면
-                  ModelEngine 이 스킨으로 그리지만 코어 셰이더가 필요 (ModelEngine R4.1.1 은 26.3 미지원)
+  player (기본)   플레이어 스킨. 뼈 이름에 phead_/pbody_/prarm_/plarm_/prleg_/plleg_ 를 붙이면
+                  ModelEngine 이 스킨으로 그림. 코어 셰이더가 필요해서 26.2 까지 동작 (R4.1.1 은 26.3 미지원)
+  soldier         전투복 캐릭터. 큐브 + 텍스처로 그려서 셰이더가 필요 없음 (GUNNER_MODE=soldier)
 모션: hold, aim, shoot, aim_shoot, reload, walk, idle. Blockbench 에서 열어 고칠 수 있다.
 회전 값은 Blockbench 애니메이션 기준(x -90 = 팔을 앞으로 듦).
 """
@@ -25,7 +25,7 @@ import uuid
 
 from PIL import Image, ImageDraw
 
-MODE = os.environ.get("GUNNER_MODE", "soldier")
+MODE = os.environ.get("GUNNER_MODE", "player")
 PLAYER_TAGS = {"body": "pbody_", "head": "phead_", "rarm": "prarm_", "larm": "plarm_", "rleg": "prleg_", "lleg": "plleg_"}
 
 

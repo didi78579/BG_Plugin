@@ -663,7 +663,7 @@ def main(out_root):
         os.makedirs(d, exist_ok=True)
 
     with open(os.path.join(pack, "pack.mcmeta"), "w", encoding="utf-8") as f:
-        json.dump({"pack": {"description": "McRoyale 총기 리소스팩", "min_format": 97, "max_format": 97}},
+        json.dump({"pack": {"description": "McRoyale 총기 리소스팩", "min_format": 88, "max_format": 97}},
                   f, ensure_ascii=False, indent=2)
 
     previews = []

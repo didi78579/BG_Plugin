@@ -85,10 +85,10 @@ public final class GunItems {
                             DataComponentTypes.ATTRIBUTE_MODIFIERS));
         }
         if (hideSwing) {
-            item.setData(DataComponentTypes.ATTACK_ANIMATION,
+            item.setData(DataComponentTypes.SWING_ANIMATION,
                     SwingAnimation.swingAnimation().type(SwingAnimation.Animation.NONE).duration(1));
         } else {
-            item.resetData(DataComponentTypes.ATTACK_ANIMATION);
+            item.resetData(DataComponentTypes.SWING_ANIMATION);
         }
     }
 
@@ -103,7 +103,7 @@ public final class GunItems {
         NamespacedKey model = item.getItemMeta().hasItemModel() ? item.getItemMeta().getItemModel() : null;
         boolean wrongModel = !java.util.Objects.equals(model, gun.itemModel());
         boolean wrongCharge = item.getType() == Material.CROSSBOW && !item.hasData(DataComponentTypes.CHARGED_PROJECTILES);
-        SwingAnimation swing = item.getData(DataComponentTypes.ATTACK_ANIMATION);
+        SwingAnimation swing = item.getData(DataComponentTypes.SWING_ANIMATION);
         boolean wrongSwing = hideSwing != (swing != null && swing.type() == SwingAnimation.Animation.NONE);
         if (!wrongType && !wrongModel && !wrongCharge && !wrongSwing) return null;
         ItemStack out = wrongType ? item.withType(gun.material()) : item.clone();

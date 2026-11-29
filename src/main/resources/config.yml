@@ -53,9 +53,8 @@ third-person-motion:
     port: 25580
     # 비워 두면 플레이어가 접속한 주소를 그대로 사용
     public-host: ''
-    # ModelEngine R4.1.1 의 셰이더가 26.3 에서 컴파일되지 않아 팩 전체가 거부됨 → 셰이더를 빼고 보냄
-    # (그래서 지금은 플레이어 스킨 팔다리 대신 전투복 모델을 씀). ModelEngine 이 26.3 을 지원하면 false
-    strip-shaders: true
+    # ModelEngine R4.1.1 의 스킨 팔다리 셰이더는 26.2 까지만 동작. 26.3 이상에서 전투복 모델을 쓸 때만 true
+    strip-shaders: false
     # 가장 최신 셰이더 오버레이를 이후 버전에도 적용 (strip-shaders: false 일 때만 의미 있음)
     patch-overlays: false
     # true 면 이 팩을 못 받은 플레이어는 접속이 끊김. false 면 모션 없이 그냥 플레이

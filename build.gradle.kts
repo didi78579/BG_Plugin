@@ -12,7 +12,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly("io.papermc.paper:paper-api:26.3.build.265-stable")
+    compileOnly("io.papermc.paper:paper-api:26.2.build.135-stable")
     compileOnly("com.ticxo.modelengine:ModelEngine:R4.1.1") // 3인칭 모션 (선택)
 }
 

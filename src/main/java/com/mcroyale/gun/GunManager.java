@@ -69,7 +69,7 @@ public final class GunManager {
         triggerHoldMs = c.getLong("click-fire-ms", 230);
         aimHold = !"toggle".equalsIgnoreCase(c.getString("aim-mode", "hold"));
         aimHoldMs = c.getLong("aim-hold-ms", 320);
-        items.setHideSwing(c.getBoolean("hide-swing-animation", false));
+        items.setHideSwing(c.getBoolean("hide-swing-animation", true));
         adsSpread = c.getDouble("spread.ads", 0.35);
         movingSpread = c.getDouble("spread.moving", 1.6);
         airborneSpread = c.getDouble("spread.airborne", 2.5);

@@ -10,8 +10,8 @@ click-fire-ms: 230
 aim-mode: hold
 # 우클릭을 이 시간(ms) 안에 다시 받으면 "계속 누르고 있음"으로 판단
 aim-hold-ms: 320
-# 좌클릭할 때 총을 휘두르는 팔 모션 숨기기 (테스트 후 켜기 권장)
-hide-swing-animation: false
+# 좌클릭(사격)할 때 팔을 휘두르는 모션 숨기기
+hide-swing-animation: true
 
 spread:
   # 정조준(ADS) 시 탄퍼짐 배율
